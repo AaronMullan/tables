@@ -4,7 +4,7 @@ A responsive, CMS-driven table component for React: editors build tables in Cont
 
 **Live demo: [table-showcase.netlify.app](https://table-showcase.netlify.app/)**
 
-<!-- TODO(Aaron): add a screenshot of the comparison table at desktop and mobile widths, e.g. docs/screenshot.png -->
+<img width="927" height="428" alt="Screenshot 2026-12-02 at 4 43 47 PM" src="https://github.com/user-attachments/assets/13220a86-2353-4779-8fb6-56d12be3828e" />
 
 ## Features
 

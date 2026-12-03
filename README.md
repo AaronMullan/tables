@@ -1,26 +1,88 @@
 # React Custom Table Component
 
-**Deployed site:** https://table-showcase.netlify.app/
+A responsive, CMS-driven table component for React: editors build tables in Contentful, and the component renders them with typed cells and a mobile comparison view.
 
-## Fully Responsive
+**Live demo: [table-showcase.netlify.app](https://table-showcase.netlify.app/)**
 
-Content being provided by Contentful CMS.
+<!-- TODO(Aaron): add a screenshot of the comparison table at desktop and mobile widths, e.g. docs/screenshot.png -->
 
-**Features:**
+## Features
 
-- Table
-- Title
-- Can alternate columns or rows as gray
-- Footnote (can be left aligned)
-- Responsive Options:
-- "Regular" table can have first column sticky
-- "Comparison" table switches to dropdown-controlled 3 column view at tablet and mobile sizes
+- Table title and an optional rich-text footnote (centered or left-aligned)
+- Zebra striping on either alternating rows or alternating columns
+- Two responsive modes:
+  - **Regular** tables can keep the first column sticky while the rest scroll horizontally
+  - **Comparison** tables switch, at tablet and mobile widths, to a three-column view whose third column is picked from a "Compare" dropdown
+- Cell types: plain text, rich text, check mark or X mark, progress bar, "out of five stars" rating, and custom image
+- Header cell types: plain text, rich text, image, and blank
 
-**Cell Types:**
+## How it's built
 
-- Plain Text
-- Rich Text
-- Check Mark or X Mark
-- Progress Bar
-- "Out-of-five-stars" rating
-- Custom Image
+- **Content model first.** All table data comes from Contentful through `gatsby-source-contentful` and a single `useStaticQuery` GraphQL query (`src/hooks/getData.ts`), so new tables are created in the CMS without code changes.
+- **Cell rendering by type.** `TableCell` and `TableHeader` switch on each cell's `cellValueType` and render the matching markup; rich text goes through `renderRichText` from `gatsby-source-contentful/rich-text`.
+- **Breakpoint-aware filtering.** `Table` reads the current breakpoint with `useBreakpointIndex` from `@theme-ui/match-media`. Below the tablet breakpoint, a comparison table with more than three columns keeps columns 1 and 2 and swaps in the column chosen in `TableFilter`.
+- **Style logic as functions.** `getTableStyles` and `getFootnoteStyles` (`src/components/table/styles.ts`) return Theme UI `sx` objects from the boolean props: striping direction, sticky first column, and a first-column width that narrows as the number of columns grows.
+- **Data-driven ratings.** `ProgressBar` turns a numerator and denominator into either a percentage bar or a rounded out-of-five star rating, in gray or teal.
+
+## Usage
+
+`Table` takes Contentful-shaped data. Every header and cell object carries a `cellValueType` that selects how it renders.
+
+```tsx
+import Table from '../components/table';
+
+<Table
+  title="Plan comparison"
+  isComparison                       // enables the mobile "Compare" dropdown
+  isRegularTableFirstColumnSticky={false} // only applies when isComparison is false
+  isAlternatingColumnsAreGray={false}     // stripe rows instead of columns
+  isFootnoteLeftAligned
+  footnote={footnoteRichText}        // Contentful rich text ({ raw }), optional
+  columnHeaders={[
+    { id: 'h0', cellValueType: 'Blank' },
+    { id: 'h1', cellValueType: 'Plain Text', plainText: 'Basic', comparisonValueDropdownText: 'Basic' },
+    { id: 'h2', cellValueType: 'Asset', asset: { url: '/pro.png' }, comparisonValueDropdownText: 'Pro' },
+  ]}
+  rows={[
+    {
+      id: 'r0',
+      tableCells: [
+        { id: 'c0', cellValueType: 'Plain Text', plainText: 'Offline mode' },
+        { id: 'c1', cellValueType: 'Gray X' },
+        { id: 'c2', cellValueType: 'Blue Check' },
+      ],
+    },
+    {
+      id: 'r1',
+      tableCells: [
+        { id: 'c3', cellValueType: 'Plain Text', plainText: 'Rating' },
+        { id: 'c4', cellValueType: 'Progress Bar', progressBarNumerator: 3, progressBarDenominator: 5, progressBarAsStars: true },
+        { id: 'c5', cellValueType: 'Progress Bar', progressBarNumerator: 8, progressBarDenominator: 10, progressBarColor: 'Teal' },
+      ],
+    },
+  ]}
+/>
+```
+
+Cell `cellValueType` values: `Plain Text`, `Rich Text`, `Blue Check`, `Gray X`, `Progress Bar`, `Customizable Asset` (uses `url`), `Blank`.
+
+## Tech stack
+
+- Gatsby 4, React 18, TypeScript
+- Theme UI (`sx` styling, `@theme-ui/match-media`), Emotion
+- Contentful (`gatsby-source-contentful`), Gatsby GraphQL data layer
+- Hosted on Netlify
+
+## Running locally
+
+Requires Node.js 16 (see `.nvmrc`).
+
+```bash
+git clone https://github.com/AaronMullan/tables.git
+cd tables
+nvm use
+npm install
+npm run develop   # http://localhost:8000
+```
+
+Contentful's space ID and delivery token are read in `gatsby-config.ts`. Other scripts: `npm run build`, `npm run serve`, `npm run typecheck`.

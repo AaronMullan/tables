@@ -7,7 +7,7 @@ type TableHeaderTypes = {
   cellValueType: string;
   plainText: string;
   richText: ContentfulRichTextGatsbyReference;
-  comparisonDropdownValueText: string;
+  comparisonValueDropdownText: string;
   asset: any;
 };
 
@@ -15,7 +15,7 @@ const TableHeader: React.FC<TableHeaderTypes> = ({
   cellValueType,
   plainText,
   richText,
-  comparisonDropdownValueText,
+  comparisonValueDropdownText,
   asset,
 }) => {
   switch (cellValueType) {
@@ -51,13 +51,13 @@ const TableHeader: React.FC<TableHeaderTypes> = ({
             background: 'black',
           }}
         >
-          <img src={asset?.url} alt={comparisonDropdownValueText} />
+          <img src={asset?.url} alt={comparisonValueDropdownText} />
         </th>
       );
     case 'Blank':
       return <th style={{ background: 'black' }}></th>;
     default:
-      return <th style={{ background: 'black' }}>defualts</th>;
+      return <th style={{ background: 'black' }}></th>;
   }
 };
 

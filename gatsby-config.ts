@@ -1,16 +1,20 @@
 import type { GatsbyConfig } from "gatsby";
+import dotenv from "dotenv";
+
+dotenv.config({ path: `.env.${process.env.NODE_ENV}` });
+dotenv.config();
 
 const config: GatsbyConfig = {
   siteMetadata: {
     title: `table-showcase`,
-    siteUrl: `https://www.yourdomain.tld`
+    siteUrl: `https://table-showcase.netlify.app`
   },
   graphqlTypegen: true,
   plugins: [{
     resolve: 'gatsby-source-contentful',
     options: {
-      "accessToken": "vDil382_6n-EJqmbbthMOrJOjiiAN5nLaK9WTVukRrc",
-      "spaceId": "588mdxuy2i5f"
+      accessToken: process.env.CONTENTFUL_ACCESS_TOKEN,
+      spaceId: "588mdxuy2i5f"
     }
   }, "gatsby-plugin-image", "gatsby-plugin-sharp", "gatsby-transformer-sharp", "gatsby-plugin-theme-ui", "gatsby-plugin-sitemap", {
     resolve: 'gatsby-plugin-manifest',

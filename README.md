@@ -75,14 +75,15 @@ Cell `cellValueType` values: `Plain Text`, `Rich Text`, `Blue Check`, `Gray X`, 
 
 ## Running locally
 
-Requires Node.js 16 (see `.nvmrc`).
+Requires Node.js 22 (see `.nvmrc`). Gatsby 4 does not build on Node 24.
 
 ```bash
 git clone https://github.com/AaronMullan/tables.git
 cd tables
 nvm use
-npm install
-npm run develop   # http://localhost:8000
+npm ci
+cp .env.example .env   # then fill in CONTENTFUL_ACCESS_TOKEN
+npm run develop        # http://localhost:8000
 ```
 
-Contentful's space ID and delivery token are read in `gatsby-config.ts`. Other scripts: `npm run build`, `npm run serve`, `npm run typecheck`.
+`CONTENTFUL_ACCESS_TOKEN` is a Contentful Content Delivery API token for the space set in `gatsby-config.ts`. It is read from `.env` locally and from the host's environment variables in production. `.npmrc` sets `legacy-peer-deps` because `@mdx-js/react` 1.x (needed by `gatsby-plugin-theme-ui`) declares a React 16/17 peer. Other scripts: `npm run build`, `npm run serve`, `npm run typecheck`.

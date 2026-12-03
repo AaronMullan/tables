@@ -116,7 +116,7 @@ const Table: React.FC<TableTypes> = (props) => {
                         customizableAsset: { url: any };
                         plainText: any;
                         richText: any;
-                        comparisonDropdownValueText: any;
+                        comparisonValueDropdownText: any;
                         asset: any;
                       }) => (
                         <TableHeader
@@ -124,8 +124,8 @@ const Table: React.FC<TableTypes> = (props) => {
                           cellValueType={element?.cellValueType}
                           plainText={element?.plainText}
                           richText={element?.richText}
-                          comparisonDropdownValueText={
-                            element?.comparisonDropdownValueText
+                          comparisonValueDropdownText={
+                            element?.comparisonValueDropdownText
                           }
                           asset={element.asset}
                         />

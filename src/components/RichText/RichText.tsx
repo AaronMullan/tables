@@ -1,16 +1,15 @@
-/** @jsx jsx */
-import { jsx } from 'theme-ui';
+import * as React from 'react';
 import { renderRichText } from 'gatsby-source-contentful/rich-text';
-// import { options } from ‘./richTextOptions’;
-import { Fragment } from 'react';
+import type { RichTextField } from '../table/types';
 
 type RichTextProps = {
-  richTextObject: any;
+  richTextObject: RichTextField | undefined;
 };
 
-const RichText: React.FC<RichTextProps> = ({ richTextObject }) => {
-  if (!richTextObject || typeof richTextObject !== 'object') return null;
-  return <Fragment>{renderRichText(richTextObject)}</Fragment>;
+const RichText = ({ richTextObject }: RichTextProps) => {
+  if (!richTextObject?.raw) return null;
+  // The query fetches no embedded references, so pass an empty list.
+  return <>{renderRichText({ raw: richTextObject.raw, references: [] })}</>;
 };
 
 export default RichText;

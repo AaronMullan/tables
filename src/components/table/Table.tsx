@@ -1,85 +1,85 @@
 /** @jsx jsx */
-import { useState, useEffect, Key } from 'react';
+import { useId, useRef, useState } from 'react';
 import { jsx, Box } from 'theme-ui';
+import { useBreakpointIndex } from '@theme-ui/match-media';
 import TableHeader from './TableHeader';
 import TableRow from './TableRow';
 import TableFilter from './TableFilter';
-import { getTableStyles, getFootnoteStyles } from './styles';
 import RichText from '../RichText/RichText';
-import { useBreakpointIndex } from '@theme-ui/match-media';
+import { getTableStyles, getFootnoteStyles, colors } from './styles';
+import {
+  FIRST_COMPARABLE_COLUMN,
+  filterToComparison,
+  getColumnLabel,
+  getComparisonOptions,
+  resolveComparisonIndex,
+} from './comparison';
+import { useHorizontalOverflow } from './useHorizontalOverflow';
+import type { TableData } from './types';
 
-type TableTypes = {
-  title: string;
-  isAlternatingColumnsAreGray: boolean;
-  isComparison: boolean;
-  isFootnoteLeftAligned: boolean;
-  isRegularTableFirstColumnSticky: boolean;
-  footnote: string;
-  columnHeaders: any;
-  rows: any;
-};
+export type TableProps = Omit<TableData, 'id'>;
 
-const Table: React.FC<TableTypes> = (props) => {
-  const {
-    title,
-    isAlternatingColumnsAreGray,
-    isComparison,
-    isFootnoteLeftAligned,
-    isRegularTableFirstColumnSticky,
-    footnote,
-    columnHeaders,
-    rows,
-  } = props;
+/** Breakpoint index below which comparison tables collapse to three columns. */
+const TABLET_BREAKPOINT_INDEX = 2;
 
-  const dropDownOptions =
-    columnHeaders &&
-    columnHeaders.map(
-      (columnHeader: { comparisonValueDropdownText: string }) =>
-        columnHeader?.comparisonValueDropdownText
-    );
+const visuallyHidden = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+} as const;
 
-  //only show filter dropdown at tablet and below sizes, set state of selected column to compare
-  const [comparisonValue, setComparisonValue] = useState(dropDownOptions?.[2]);
-  const [comparisonIndex, setComparisonIndex] = useState(2);
+const Table = ({
+  title,
+  isAlternatingColumnsAreGray,
+  isComparison,
+  isFootnoteLeftAligned,
+  isRegularTableFirstColumnSticky,
+  footnote,
+  columnHeaders,
+  rows,
+}: TableProps) => {
+  const titleId = `table-title-${useId().replace(/:/g, '')}`;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const { overflows, moreToRight } = useHorizontalOverflow(scrollRef);
+
+  const headers = columnHeaders ?? [];
+  const allRows = rows ?? [];
+  const columnCount = headers.length;
+
+  const [requestedIndex, setRequestedIndex] = useState(FIRST_COMPARABLE_COLUMN);
+  const [announcement, setAnnouncement] = useState('');
   const bpIndex = useBreakpointIndex();
-  const enableFilter = isComparison && bpIndex < 2 && columnHeaders?.length > 3;
+  const enableFilter =
+    !!isComparison && bpIndex < TABLET_BREAKPOINT_INDEX && columnCount > 3;
 
-  useEffect(() => {
-    setComparisonIndex(
-      dropDownOptions && dropDownOptions.indexOf(comparisonValue)
+  // Derived, not stored: always a valid column even if the data changes.
+  const comparisonIndex = resolveComparisonIndex(requestedIndex, columnCount);
+  const display = enableFilter
+    ? filterToComparison(headers, allRows, comparisonIndex)
+    : { headers, rows: allRows.filter((row) => row != null) };
+
+  const handleCompareChange = (index: number) => {
+    setRequestedIndex(index);
+    setAnnouncement(
+      `Now comparing ${getColumnLabel(headers[1], 1)} with ${getColumnLabel(
+        headers[index],
+        index
+      )}`
     );
-  }, [comparisonValue]);
-
-  let filteredHeaders, filteredRows;
-
-  if (enableFilter)
-    filteredHeaders = [
-      columnHeaders[0],
-      columnHeaders[1],
-      columnHeaders[comparisonIndex],
-    ];
-  const displayHeaders = enableFilter ? filteredHeaders : columnHeaders;
-  if (enableFilter)
-    filteredRows = rows.map((row: { tableCells: any[] }) => ({
-      tableCells: [
-        row?.tableCells[0],
-        row?.tableCells[1],
-        row?.tableCells[comparisonIndex],
-      ],
-    }));
-  const displayRows = enableFilter ? filteredRows : rows;
+  };
 
   const shouldEnableFirstColumnSticky =
-    !isComparison && isRegularTableFirstColumnSticky;
+    !isComparison && !!isRegularTableFirstColumnSticky;
 
-  //get conditional styles
-  const tableStyles = getTableStyles(
-    isAlternatingColumnsAreGray,
+  const tableStyles = getTableStyles({
+    isAlternatingColumnsAreGray: !!isAlternatingColumnsAreGray,
     shouldEnableFirstColumnSticky,
-    isComparison,
-    columnHeaders
-  );
-  const footnoteStyles = getFootnoteStyles(isFootnoteLeftAligned);
+    isComparison: !!isComparison,
+    columnCount,
+  });
 
   return (
     <Box
@@ -88,63 +88,79 @@ const Table: React.FC<TableTypes> = (props) => {
         width: !isComparison ? ['auto', null, 'fit-content'] : 'auto',
       }}
     >
-      <h3>{title}</h3>
+      {/* A heading rather than <caption>: the title sits above the Compare
+          dropdown, outside the scrolling table. aria-labelledby names the
+          table and its scroll region from it instead. */}
+      <h3 id={titleId}>{title}</h3>
       {enableFilter && (
         <TableFilter
-          options={dropDownOptions}
-          value={comparisonValue}
-          setValue={setComparisonValue}
+          options={getComparisonOptions(headers)}
+          value={comparisonIndex}
+          onChange={handleCompareChange}
         />
       )}
+      <p role="status" sx={visuallyHidden}>
+        {announcement}
+      </p>
       <Box
         sx={{
+          position: 'relative',
           borderRadius: '10px',
           boxShadow: '0px 2px 10px rgba(0, 0, 0, 0.1)',
           width: isComparison ? ['auto', 'auto', 'fit-content'] : 'auto',
         }}
       >
-        <Box sx={tableStyles}>
-          <Box sx={{ justifyContent: 'center', height: 'auto' }}>
-            <Box sx={{ borderRadius: '10px', boxShadow: 0 }}>
-              <table sx={{ boxShadow: 0 }}>
-                <thead>
-                  <tr>
-                    {displayHeaders?.map(
-                      (element: {
-                        id: Key | null | undefined;
-                        cellValueType: any;
-                        customizableAsset: { url: any };
-                        plainText: any;
-                        richText: any;
-                        comparisonValueDropdownText: any;
-                        asset: any;
-                      }) => (
-                        <TableHeader
-                          key={element?.id}
-                          cellValueType={element?.cellValueType}
-                          plainText={element?.plainText}
-                          richText={element?.richText}
-                          comparisonValueDropdownText={
-                            element?.comparisonValueDropdownText
-                          }
-                          asset={element.asset}
-                        />
-                      )
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {displayRows?.map((element: any, i: number) => (
-                    <TableRow row={element} key={`${element?.id} + ${i}`} />
-                  ))}
-                </tbody>
-              </table>
-            </Box>
-          </Box>
+        <Box
+          ref={scrollRef}
+          role="region"
+          aria-labelledby={titleId}
+          // Keyboard users can only scroll a region they can focus.
+          tabIndex={overflows ? 0 : undefined}
+          sx={tableStyles}
+        >
+          <table aria-labelledby={titleId}>
+            <thead>
+              <tr>
+                {display.headers.map((header, i) => (
+                  <TableHeader header={header} column={i} key={`${header?.id ?? 'empty'}-${i}`} />
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {display.rows.map((row, i) => (
+                <TableRow row={row} key={`${row.id}-${i}`} />
+              ))}
+            </tbody>
+          </table>
         </Box>
+        {moreToRight && (
+          <Box
+            aria-hidden="true"
+            data-testid="scroll-shadow"
+            sx={{
+              position: 'absolute',
+              top: 0,
+              right: 0,
+              bottom: 0,
+              width: '32px',
+              pointerEvents: 'none',
+              borderRadius: '0 10px 10px 0',
+              background:
+                'linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.12))',
+            }}
+          />
+        )}
       </Box>
+      {overflows && (
+        <p
+          aria-hidden="true"
+          sx={{ fontSize: '14px', color: colors.mutedText, mt: 2, mb: 0 }}
+        >
+          Scroll sideways to see more columns →
+        </p>
+      )}
       {footnote && (
-        <Box sx={footnoteStyles}>
+        <Box sx={getFootnoteStyles(!!isFootnoteLeftAligned)}>
           <RichText richTextObject={footnote} />
         </Box>
       )}

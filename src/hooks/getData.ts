@@ -1,52 +1,55 @@
-import { useStaticQuery, graphql } from "gatsby"
+import { useStaticQuery, graphql } from 'gatsby';
+import type { TableData } from '../components/table/types';
 
-export default function useGetData () {
-  const data = useStaticQuery(
-    graphql`
+type TablesQuery = {
+  allContentfulTable: { nodes: TableData[] };
+};
+
+export default function useGetData(): TableData[] {
+  const data = useStaticQuery<TablesQuery>(graphql`
     query {
-        allContentfulTable {
-          nodes {
+      allContentfulTable {
+        nodes {
+          id
+          title
+          isComparison
+          footnote {
+            raw
+          }
+          isFootnoteLeftAligned
+          isAlternatingColumnsAreGray
+          isRegularTableFirstColumnSticky
+          columnHeaders {
+            cellValueType
             id
-            title
-            isComparison
-            footnote {
+            plainText
+            richText {
               raw
             }
-            isFootnoteLeftAligned
-            isAlternatingColumnsAreGray
-            isFootnoteLeftAligned
-            isRegularTableFirstColumnSticky
-            columnHeaders {
-              cellValueType
+            comparisonValueDropdownText
+            asset {
+              url
+            }
+          }
+          rows {
+            id
+            tableCells {
               id
-              plainText
+              cellValueType
+              progressBarDenominator
+              progressBarNumerator
+              progressBarColor
+              progressBarAsStars
               richText {
                 raw
               }
-              comparisonValueDropdownText
-              asset {
-                url
-              }
-            }
-            rows {
-              id
-              tableCells {
-                id
-                cellValueType
-                progressBarDenominator
-                progressBarNumerator
-                progressBarColor
-                progressBarAsStars
-                richText {
-                  raw
-                }
-                plainText
-                url
-              }
+              plainText
+              url
             }
           }
         }
       }
-    `);
-  return data
+    }
+  `);
+  return data?.allContentfulTable?.nodes ?? [];
 }

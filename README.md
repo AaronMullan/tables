@@ -4,6 +4,14 @@ A responsive, CMS-driven table component for React: editors build tables in Cont
 
 **Live demo: [table-showcase.netlify.app](https://table-showcase.netlify.app/)**
 
+[![CI](https://github.com/AaronMullan/tables/actions/workflows/ci.yml/badge.svg)](https://github.com/AaronMullan/tables/actions/workflows/ci.yml)
+
+## Background
+
+I built this for an employer's marketing site, where content editors needed to build comparison and feature tables in the CMS without a developer. It was finished but never shipped: the team was laid off first. This repo is the component on its own, pointed at a demo Contentful space (hence the band and sports data).
+
+The **comparison mode** handles the hardest layout case. A table that compares several products side by side doesn't fit on a phone, and squeezing every column in makes it unreadable. Instead, below the tablet breakpoint a comparison table keeps the row labels and the first product, and lets the reader choose the second one from a "Compare" dropdown.
+
 <img width="927" height="428" alt="Screenshot 2026-12-02 at 4 43 47 PM" src="https://github.com/user-attachments/assets/13220a86-2353-4779-8fb6-56d12be3828e" />
 
 ## Features
@@ -22,7 +30,27 @@ A responsive, CMS-driven table component for React: editors build tables in Cont
 - **Cell rendering by type.** `TableCell` and `TableHeader` switch on each cell's `cellValueType` and render the matching markup; rich text goes through `renderRichText` from `gatsby-source-contentful/rich-text`.
 - **Breakpoint-aware filtering.** `Table` reads the current breakpoint with `useBreakpointIndex` from `@theme-ui/match-media`. Below the tablet breakpoint, a comparison table with more than three columns keeps columns 1 and 2 and swaps in the column chosen in `TableFilter`.
 - **Style logic as functions.** `getTableStyles` and `getFootnoteStyles` (`src/components/table/styles.ts`) return Theme UI `sx` objects from the boolean props: striping direction, sticky first column, and a first-column width that narrows as the number of columns grows.
-- **Data-driven ratings.** `ProgressBar` turns a numerator and denominator into either a percentage bar or a rounded out-of-five star rating, in gray or teal.
+- **Data-driven ratings.** `ProgressBar` turns a numerator and denominator into either a percentage bar or an out-of-five star rating drawn to the nearest half star, in gray or teal. The maths lives in `progress.ts`: a zero or missing denominator gives an empty bar, never `NaN` or `Infinity`.
+- **Pure logic, tested.** Column filtering (`comparison.ts`), rating maths (`progress.ts`) and the style functions are plain functions with unit tests. The selected comparison column is stored as an index and derived on every render, so duplicate or missing dropdown labels can't select a column that doesn't exist.
+
+### Trade-offs
+
+- **Gatsby 4 and Theme UI** were the employer's stack. The component would port to Next.js or plain React with little change (only `getData.ts` and `RichText` touch Gatsby), but a framework migration wasn't worth it for a frontend-only component.
+- **Styles target the table from its container** (`getTableStyles` returns one `sx` object) rather than styling each cell, because striping direction, stickiness and the first-column width are table-level options. Selectors use `:nth-of-type` and `data-column` rather than `:nth-child`, because Emotion places `<style>` tags between elements in server-rendered HTML.
+- **Types are hand-written** (`types.ts`) rather than taken from Gatsby's generated GraphQL types, so `npm run typecheck` works in CI without a Contentful token.
+
+## Accessibility
+
+A table component is mostly judged on its semantics, so:
+
+- Each `<table>` takes its accessible name from the visible title (`aria-labelledby`). The title is a heading rather than a `<caption>`, because the Compare dropdown sits between the title and the table.
+- Column headers are `<th scope="col">` and each row's first cell is a `<th scope="row">`, so screen readers announce both labels for every cell. The empty corner cell is a `<td>`.
+- Check and X icons are labelled "Yes" and "No". Header images use the column's dropdown text as alt text, and cell images use the cell's plain text (Contentful has no separate alt field; with none they're treated as decorative).
+- Bars are `role="progressbar"` with `aria-valuenow`/`valuemax`/`valuetext`. A star rating is one `role="img"` labelled, for example, "3.3 out of 5 stars", with the individual star SVGs hidden.
+- When a table is wider than the screen, its scroll container becomes a focusable, named `region` so keyboard users can scroll it, and a fade at the right edge plus a "Scroll sideways" hint show that there's more.
+- Changing the compared column is announced through a polite live region ("Now comparing Velvet Underground with Grateful Dead").
+
+These are covered by the Testing Library tests in `src/components/table/__tests__/`.
 
 ## Usage
 
@@ -70,6 +98,7 @@ Cell `cellValueType` values: `Plain Text`, `Rich Text`, `Blue Check`, `Gray X`, 
 
 - Gatsby 4, React 18, TypeScript
 - Theme UI (`sx` styling, `@theme-ui/match-media`), Emotion
+- Vitest, Testing Library, GitHub Actions
 - Contentful (`gatsby-source-contentful`), Gatsby GraphQL data layer
 - Hosted on Netlify
 
@@ -86,4 +115,4 @@ cp .env.example .env   # then fill in CONTENTFUL_ACCESS_TOKEN
 npm run develop        # http://localhost:8000
 ```
 
-`CONTENTFUL_ACCESS_TOKEN` is a Contentful Content Delivery API token for the space set in `gatsby-config.ts`. It is read from `.env` locally and from the host's environment variables in production. `.npmrc` sets `legacy-peer-deps` because `@mdx-js/react` 1.x (needed by `gatsby-plugin-theme-ui`) declares a React 16/17 peer. Other scripts: `npm run build`, `npm run serve`, `npm run typecheck`.
+`CONTENTFUL_ACCESS_TOKEN` is a Contentful Content Delivery API token for the space set in `gatsby-config.ts`. It is read from `.env` locally and from the host's environment variables in production. `.npmrc` sets `legacy-peer-deps` because `@mdx-js/react` 1.x (needed by `gatsby-plugin-theme-ui`) declares a React 16/17 peer. Other scripts: `npm run build`, `npm run serve`, `npm run typecheck`, `npm test` (Vitest and Testing Library; no Contentful token needed). CI runs the typecheck and tests on every push and pull request.

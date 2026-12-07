@@ -2,13 +2,10 @@ import * as React from 'react';
 import type { HeadFC } from 'gatsby';
 import { Box } from 'theme-ui';
 import Table from '../components/table';
-import { graphql, useStaticQuery } from 'gatsby';
 import useGetData from '../hooks/getData';
 
 const IndexPage = () => {
-  const data = useGetData();
-
-  const tables = data?.allContentfulTable?.nodes;
+  const tables = useGetData();
 
   return (
     <main style={{ fontFamily: '-apple-system, Roboto, sans-serif, serif' }}>
@@ -33,7 +30,7 @@ const IndexPage = () => {
           </strong>
           <a
             href="https://github.com/AaronMullan/tables"
-            target="blank"
+            target="_blank"
             rel="noopener noreferrer"
             style={{ color: 'white' }}
           >
@@ -70,31 +67,9 @@ const IndexPage = () => {
           <li>Custom Image</li>
         </ul>
       </Box>
-      {tables.map(
-        ({
-          id,
-          footnote,
-          rows,
-          columnHeaders,
-          title,
-          isComparison,
-          isFootnoteLeftAligned,
-          isAlternatingColumnsAreGray,
-          isRegularTableFirstColumnSticky,
-        }) => (
-          <Table
-            key={id}
-            title={title}
-            footnote={footnote}
-            isFootnoteLeftAligned={isFootnoteLeftAligned}
-            rows={rows}
-            columnHeaders={columnHeaders}
-            isComparison={isComparison}
-            isAlternatingColumnsAreGray={isAlternatingColumnsAreGray}
-            isRegularTableFirstColumnSticky={isRegularTableFirstColumnSticky}
-          />
-        )
-      )}
+      {tables.map(({ id, ...table }) => (
+        <Table key={id} {...table} />
+      ))}
     </main>
   );
 };

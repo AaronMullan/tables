@@ -1,29 +1,22 @@
 /** @jsx jsx */
-import { ContentfulRichTextGatsbyReference } from 'gatsby-source-contentful/rich-text';
 import { jsx } from 'theme-ui';
 import RichText from '../RichText/RichText';
+import type { ColumnHeader } from './types';
 
-type TableHeaderTypes = {
-  cellValueType: string;
-  plainText: string;
-  richText: ContentfulRichTextGatsbyReference;
-  comparisonValueDropdownText: string;
-  asset: any;
+type TableHeaderProps = {
+  header: ColumnHeader | null;
+  /** Position in the rendered row, for styles (see getTableStyles). */
+  column: number;
 };
 
-const TableHeader: React.FC<TableHeaderTypes> = ({
-  cellValueType,
-  plainText,
-  richText,
-  comparisonValueDropdownText,
-  asset,
-}) => {
-  switch (cellValueType) {
+const TableHeader = ({ header, column }: TableHeaderProps) => {
+  switch (header?.cellValueType) {
     case 'Rich Text':
       return (
         <th
+          scope="col"
+          data-column={column}
           sx={{
-            background: 'black',
             textAlign: 'left',
             p: {
               marginBottom: 0,
@@ -34,30 +27,29 @@ const TableHeader: React.FC<TableHeaderTypes> = ({
             },
           }}
         >
-          <RichText richTextObject={richText} />
+          <RichText richTextObject={header.richText} />
         </th>
       );
     case 'Plain Text':
       return (
-        <th style={{ verticalAlign: 'middle', background: 'black' }}>
-          <p>{plainText}</p>
+        <th scope="col" data-column={column}>
+          <p>{header.plainText}</p>
         </th>
       );
     case 'Asset':
       return (
-        <th
-          style={{
-            verticalAlign: 'middle',
-            background: 'black',
-          }}
-        >
-          <img src={asset?.url} alt={comparisonValueDropdownText} />
+        <th scope="col" data-column={column}>
+          {header.asset?.url && (
+            <img
+              src={header.asset.url}
+              alt={header.comparisonValueDropdownText ?? header.plainText ?? ''}
+            />
+          )}
         </th>
       );
-    case 'Blank':
-      return <th style={{ background: 'black' }}></th>;
     default:
-      return <th style={{ background: 'black' }}></th>;
+      // "Blank" (usually the corner above the row labels) and unknown types.
+      return <td data-column={column} />;
   }
 };
 

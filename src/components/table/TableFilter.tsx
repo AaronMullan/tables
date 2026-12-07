@@ -1,36 +1,35 @@
 /** @jsx jsx */
+import { useId } from 'react';
 import { jsx, Flex, Select, Label } from 'theme-ui';
+import type { ComparisonOption } from './comparison';
 
-type TableFilterTypes = {
-  options: any;
-  value: string;
-  setValue: any;
+type TableFilterProps = {
+  options: ComparisonOption[];
+  value: number;
+  onChange: (index: number) => void;
 };
 
-const TableFilter: React.FC<TableFilterTypes> = ({
-  options,
-  value,
-  setValue,
-}) => {
-  // We only want the options after the second column to be available
-  const filterOptions = options
-    .slice(2)
-    .map((el: any) => ({ value: el, label: el }));
+/** The mobile "Compare" dropdown: picks which column sits beside column 2. */
+const TableFilter = ({ options, value, onChange }: TableFilterProps) => {
+  const selectId = `compare-${useId().replace(/:/g, '')}`;
+  if (options.length < 2) return null;
 
   return (
     <Flex
       sx={{
-        display: filterOptions?.length > 1 ? ['flex', null, 'none'] : 'none',
+        // Table only renders this below the tablet breakpoint; the CSS also hides
+        // it in the server-rendered HTML before the breakpoint is known.
+        display: ['flex', null, 'none'],
         flexDirection: 'row',
         alignItems: 'center',
         textAlign: 'center',
       }}
     >
       <Label
+        htmlFor={selectId}
         sx={{
           flexDirection: ['column', 'row'],
           textAlign: 'left',
-          color: 'spaceGrey',
           margin: '5px auto',
           width: ['100%', 'auto'],
           span: { padding: '12px 15px 12px 0px' },
@@ -38,19 +37,16 @@ const TableFilter: React.FC<TableFilterTypes> = ({
       >
         <span sx={{ mb: 2 }}>Compare</span>
         <Select
-          sx={{ minWidth: '315px' }}
+          id={selectId}
+          sx={{ minWidth: ['auto', '315px'] }}
           value={value}
-          onChange={(el) => setValue(el.target.value)}
+          onChange={(event) => onChange(Number(event.target.value))}
         >
-          {filterOptions &&
-            filterOptions.map((filterOption, i) => (
-              <option
-                value={filterOption?.value}
-                key={`${filterOption?.value} + ${i}`}
-              >
-                {filterOption?.label}
-              </option>
-            ))}
+          {options.map((option) => (
+            <option value={option.index} key={option.index}>
+              {option.label}
+            </option>
+          ))}
         </Select>
       </Label>
     </Flex>

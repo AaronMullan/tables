@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Use Node 22 (`nvm use`, from `.nvmrc`). Gatsby 4 does not build on Node 24. `.npmrc` sets `legacy-peer-deps`, so run `npm ci` without extra flags.
 
+`webpack` is a direct dependency pinned to `~5.111.1`, and an `overrides` entry forces every package to use that version. Gatsby 4 imports `webpack/lib/Template`, which webpack 5.112 and later no longer ship. Don't raise the pin or remove the direct dependency. Without the direct dependency, npm installs webpack inside `gatsby/` and other packages can't find it. Either change breaks `npm run build`, while typecheck and tests still pass, so run a build after any dependency change.
+
 - `npm run develop`: dev server on http://localhost:8000. Needs `CONTENTFUL_ACCESS_TOKEN` in `.env` (copy `.env.example`).
 - `npm run build` / `npm run serve`: production build and preview. Also need the Contentful token.
 - `npm run typecheck`: `tsc --noEmit`.

@@ -21,7 +21,7 @@ const config: GatsbyConfig = {
     options: {
       "icon": "./src/images/singer.png"
     }
-  }, "gatsby-transformer-remark", {
+  }, {
     resolve: 'gatsby-source-filesystem',
     options: {
       "name": "images",

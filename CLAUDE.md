@@ -4,9 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Use Node 22 (`nvm use`, from `.nvmrc`). Gatsby 4 does not build on Node 24. `.npmrc` sets `legacy-peer-deps`, so run `npm ci` without extra flags.
+Use Node 22 (`nvm use`, from `.nvmrc`). The build is only verified on Node 22. `.npmrc` sets `legacy-peer-deps`, so run `npm ci` without extra flags.
 
-`webpack` is a direct dependency pinned to `~5.111.1`, and an `overrides` entry forces every package to use that version. Gatsby 4 imports `webpack/lib/Template`, which webpack 5.112 and later no longer ship. Don't raise the pin or remove the direct dependency. Without the direct dependency, npm installs webpack inside `gatsby/` and other packages can't find it. Either change breaks `npm run build`, while typecheck and tests still pass, so run a build after any dependency change.
+`webpack` is a direct dependency pinned to `~5.111.1`, and an `overrides` entry forces every package to use that version. Gatsby (4 and 5) imports `webpack/lib/Template`, which webpack 5.112 and later no longer ship. Don't raise the pin or remove the direct dependency. Without the direct dependency, npm installs webpack inside `gatsby/` and other packages can't find it. Either change breaks `npm run build`, while typecheck and tests still pass, so run a build after any dependency change.
+
+`overrides` also pins `@lezer/lr` to `1.4.10`. Gatsby compiles `gatsby-config.ts` with Parcel, whose JSON parser (`@mischnic/json-sourcemap`) fails on `@lezer/lr` 1.4.14 with `Undefined dialect json specified`. The other `overrides` entries (`lodash`, `sharp`, `uuid` and so on) force patched versions of packages that Gatsby pins to vulnerable ones. A few advisories remain that no override can fix (`css-what`, `glob`, `webpack-dev-middleware`, `@graphql-tools/utils`, `@parcel/reporter-dev-server`, `file-type`, `decode-uri-component`): their fixes are in major versions Gatsby 5 cannot load.
 
 - `npm run develop`: dev server on http://localhost:8000. Needs `CONTENTFUL_ACCESS_TOKEN` in `.env` (copy `.env.example`).
 - `npm run build` / `npm run serve`: production build and preview. Also need the Contentful token.
@@ -17,7 +19,7 @@ CI (`.github/workflows/ci.yml`) runs only `typecheck` and `test`. Neither needs 
 
 ## Architecture
 
-This is a Gatsby 4 + Theme UI demo of one CMS-driven `Table` component. The page `src/pages/index.tsx` renders one `Table` for each Contentful `Table` entry.
+This is a Gatsby 5 + Theme UI demo of one CMS-driven `Table` component. The page `src/pages/index.tsx` renders one `Table` for each Contentful `Table` entry.
 
 **How data gets to the table:** Contentful → `gatsby-source-contentful` (the space ID is in `gatsby-config.ts`) → one `useStaticQuery` in `src/hooks/getData.ts` → `TableData[]` → `<Table {...table} />`. To add a Contentful field you must change **both** the GraphQL query in `getData.ts` and the hand-written types in `src/components/table/types.ts`. The types are hand-written on purpose. Don't switch to Gatsby's generated `src/gatsby-types.d.ts`: it is gitignored and only exists after a build with a token, so CI would break.
 

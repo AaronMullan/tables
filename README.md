@@ -35,7 +35,7 @@ The **comparison mode** handles the hardest layout case. A table that compares s
 
 ### Trade-offs
 
-- **Gatsby 4 and Theme UI** were the employer's stack. The component would port to Next.js or plain React with little change (only `getData.ts` and `RichText` touch Gatsby), but a framework migration wasn't worth it for a frontend-only component.
+- **Gatsby and Theme UI** were the employer's stack. The component would port to Next.js or plain React with little change (only `getData.ts` and `RichText` touch Gatsby), but a framework migration wasn't worth it for a frontend-only component.
 - **Styles target the table from its container** (`getTableStyles` returns one `sx` object) rather than styling each cell, because striping direction, stickiness and the first-column width are table-level options. Selectors use `:nth-of-type` and `data-column` rather than `:nth-child`, because Emotion places `<style>` tags between elements in server-rendered HTML.
 - **Types are hand-written** (`types.ts`) rather than taken from Gatsby's generated GraphQL types, so `npm run typecheck` works in CI without a Contentful token.
 
@@ -96,7 +96,7 @@ Cell `cellValueType` values: `Plain Text`, `Rich Text`, `Blue Check`, `Gray X`, 
 
 ## Tech stack
 
-- Gatsby 4, React 18, TypeScript
+- Gatsby 5, React 18, TypeScript
 - Theme UI (`sx` styling, `@theme-ui/match-media`), Emotion
 - Vitest, Testing Library, GitHub Actions
 - Contentful (`gatsby-source-contentful`), Gatsby GraphQL data layer
@@ -104,7 +104,7 @@ Cell `cellValueType` values: `Plain Text`, `Rich Text`, `Blue Check`, `Gray X`, 
 
 ## Running locally
 
-Requires Node.js 22 (see `.nvmrc`). Gatsby 4 does not build on Node 24.
+Requires Node.js 22 (see `.nvmrc`). The build is only verified on Node 22.
 
 ```bash
 git clone https://github.com/AaronMullan/tables.git

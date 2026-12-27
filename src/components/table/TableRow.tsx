@@ -1,5 +1,4 @@
-/** @jsx jsx */
-import { jsx } from 'theme-ui';
+/** @jsxImportSource theme-ui */
 import TableCell from './TableCell';
 import type { TableRowData } from './types';
 

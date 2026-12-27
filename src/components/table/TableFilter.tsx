@@ -1,6 +1,6 @@
-/** @jsx jsx */
+/** @jsxImportSource theme-ui */
 import { useId } from 'react';
-import { jsx, Flex, Select, Label } from 'theme-ui';
+import { Flex, Select, Label } from 'theme-ui';
 import type { ComparisonOption } from './comparison';
 
 type TableFilterProps = {

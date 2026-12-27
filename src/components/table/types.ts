@@ -1,5 +1,7 @@
-/** Contentful rich text as the Gatsby GraphQL layer returns it. The query asks only for `raw`. */
-export type RichTextField = { raw?: string | null } | null;
+import type { Document } from '@contentful/rich-text-types';
+
+/** A Contentful rich text document, as the Content Delivery API returns it. */
+export type RichTextField = Document | null;
 
 export type ProgressBarColor = 'Gray' | 'Teal';
 

@@ -1,7 +1,6 @@
 node_modules/
-.cache/
-public
-src/gatsby-types.d.ts
+dist/
+.netlify/
 .DS_Store
 .env
 .env.*

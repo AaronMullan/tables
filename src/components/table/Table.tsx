@@ -1,6 +1,6 @@
-/** @jsx jsx */
+/** @jsxImportSource theme-ui */
 import { useId, useRef, useState } from 'react';
-import { jsx, Box } from 'theme-ui';
+import { Box } from 'theme-ui';
 import { useBreakpointIndex } from '@theme-ui/match-media';
 import TableHeader from './TableHeader';
 import TableRow from './TableRow';

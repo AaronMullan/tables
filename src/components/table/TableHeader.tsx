@@ -1,5 +1,4 @@
-/** @jsx jsx */
-import { jsx } from 'theme-ui';
+/** @jsxImportSource theme-ui */
 import RichText from '../RichText/RichText';
 import type { ColumnHeader } from './types';
 

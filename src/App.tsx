@@ -1,12 +1,8 @@
-import * as React from 'react';
-import type { HeadFC } from 'gatsby';
 import { Box } from 'theme-ui';
-import Table from '../components/table';
-import useGetData from '../hooks/getData';
+import tables from 'virtual:contentful-tables';
+import Table from './components/table';
 
-const IndexPage = () => {
-  const tables = useGetData();
-
+const App = () => {
   return (
     <main style={{ fontFamily: '-apple-system, Roboto, sans-serif, serif' }}>
       <Box
@@ -74,8 +70,4 @@ const IndexPage = () => {
   );
 };
 
-export default IndexPage;
-
-export const Head: HeadFC = () => {
-  return <title>Tables</title>;
-};
+export default App;

@@ -1,5 +1,4 @@
-import * as React from 'react';
-import { renderRichText } from 'gatsby-source-contentful/rich-text';
+import { documentToReactComponents } from '@contentful/rich-text-react-renderer';
 import type { RichTextField } from '../table/types';
 
 type RichTextProps = {
@@ -7,9 +6,8 @@ type RichTextProps = {
 };
 
 const RichText = ({ richTextObject }: RichTextProps) => {
-  if (!richTextObject?.raw) return null;
-  // The query fetches no embedded references, so pass an empty list.
-  return <>{renderRichText({ raw: richTextObject.raw, references: [] })}</>;
+  if (!richTextObject) return null;
+  return <>{documentToReactComponents(richTextObject)}</>;
 };
 
 export default RichText;

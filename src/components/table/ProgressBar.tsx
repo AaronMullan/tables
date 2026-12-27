@@ -1,6 +1,6 @@
-/** @jsx jsx */
+/** @jsxImportSource theme-ui */
 import { useId } from 'react';
-import { jsx, Box, Flex } from 'theme-ui';
+import { Box, Flex } from 'theme-ui';
 import { getProgress, MAX_STARS } from './progress';
 import { colors } from './styles';
 import type { ProgressBarColor } from './types';

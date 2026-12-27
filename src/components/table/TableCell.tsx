@@ -1,6 +1,6 @@
-/** @jsx jsx */
+/** @jsxImportSource theme-ui */
 import type { ReactNode } from 'react';
-import { jsx, type ThemeUIStyleObject } from 'theme-ui';
+import { type ThemeUIStyleObject } from 'theme-ui';
 import RichText from '../RichText/RichText';
 import ProgressBar from './ProgressBar';
 import type { TableCellData } from './types';
